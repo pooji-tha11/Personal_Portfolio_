@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Poojitha Ramkumar | Portfolio</title>
+  <meta name="description" content="Personal portfolio of Poojitha Ramkumar, B.E. Computer Science student at Chennai Institute of Technology. Exploring cybersecurity, backend systems, web development, and open source.">
+  <meta name="theme-color" content="#F4EBDD">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Poojitha Ramkumar | Portfolio">
+  <meta property="og:description" content="B.E. Computer Science student at Chennai Institute of Technology. Exploring cybersecurity, backend systems, web development, and open source.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Decide on the intro before first paint, so nothing flashes. -->
+  <script>
+    (function (root) {
+      root.classList.add('js');
+      var seen = false;
+      try { seen = sessionStorage.getItem('intro-seen') === '1'; } catch (e) {}
+      var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!seen && !reduced && !location.hash) root.classList.add('intro-open', 'is-locked');
+    })(document.documentElement);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Outfit:wght@900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" integrity="sha384-eD5ubmuCcvTdCADWuSchJYE7wcj2nzNr0itbrh6w/KJyBiltSZ8w3VFRBSWu5YQ8" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow-ne" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 16 16"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 16 16"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 3.5v-.2a1.3 1.3 0 0 0-1.3-1.3H3.8A1.8 1.8 0 0 0 2 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6L12.8 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 16 16"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="2"/><path d="m2.5 5 5.5 4 5.5-4"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 16 16"><path d="M3.2 6.5v6.3M3.2 3.4v.1M6.9 12.8V6.5M6.9 9.4c0-1.8 1.1-2.9 2.8-2.9s2.7 1.1 2.7 2.9v3.4"/></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
+
+<!-- ============ Intro ============ -->
+<aside class="intro" id="intro" aria-label="Intro" data-stage="idle">
+  <button class="intro-skip" type="button" id="intro-skip">Skip intro <span aria-hidden="true">→</span></button>
+  <div class="intro-scene">
+    <div class="retro-pc-container">
+      <div class="retro-pc" id="retro-pc">
+        <svg viewBox="0 0 760 580" aria-hidden="true" focusable="false">
+          <ellipse cx="380" cy="548" rx="310" ry="16" fill="#29231F" opacity=".1"/>
+          <!-- Stand -->
+          <path d="M320 390h120l14 44H306z" fill="#D8C7AF" stroke="#29231F" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="270" y="430" width="220" height="18" rx="9" fill="#E5D7C3" stroke="#29231F" stroke-width="6"/>
+          <!-- Monitor -->
+          <rect x="140" y="50" width="480" height="340" rx="28" fill="#E5D7C3" stroke="#29231F" stroke-width="6"/>
+          <rect x="175" y="80" width="410" height="260" rx="16" fill="#C6A98B" stroke="#29231F" stroke-width="4"/>
+          <rect x="195" y="100" width="370" height="220" rx="10" fill="#29231F"/>
+          <path d="M180 365h70M180 373h70" stroke="#C6A98B" stroke-width="3" stroke-linecap="round"/>
+          <circle class="pc-led" cx="528" cy="365" r="5"/>
+          <!-- Keyboard -->
+          <path d="M190 470h380l24 60H166z" fill="#E5D7C3" stroke="#29231F" stroke-width="6" stroke-linejoin="round"/>
+          <g stroke="#C6A98B" stroke-width="10" stroke-dasharray="21 6">
+            <path d="M204 484h352"/><path d="M198 500h364"/>
+          </g>
+          <path d="M192 516h60M264 516h232M508 516h60" stroke="#C6A98B" stroke-width="10"/>
+          <!-- Mouse -->
+          <g transform="translate(605 485)">
+            <path d="M21 0c0-26-28-18-34-34" fill="none" stroke="#29231F" stroke-width="4" stroke-linecap="round"/>
+            <rect width="42" height="60" rx="14" fill="#E5D7C3" stroke="#29231F" stroke-width="5"/>
+            <path d="M21 2v20M2 24h38" stroke="#29231F" stroke-width="3"/>
+          </g>
+        </svg>
+        <div class="crt" id="crt">
+          <p class="crt-idle">&gt; Press any key or click power to boot<span class="caret">_</span></p>
+          <div class="crt-boot">
+            <p class="boot-line">&gt; Base Memory 640K OK <b>[OK]</b></p>
+            <p class="boot-line">&gt; Loading technical skills... <b>[OK]</b></p>
+            <p class="boot-line">&gt; Loading projects &amp; toolkits... <b>[OK]</b></p>
+            <p class="boot-line">&gt; Starting Poojitha portfolio... <b>[READY]</b></p>
+            <div class="boot-bar"><span></span></div>
+          </div>
+          <div class="crt-ready">
+            <p class="crt-status">SYSTEM READY</p>
+            <p class="crt-hi">Hi, I’m Poojitha.</p>
+            <p>Welcome to my workspace.</p>
+            <button type="button" class="crt-open" id="intro-open">Open portfolio <span>↵ Enter</span></button>
+          </div>
+        </div>
+        <button class="pc-power" id="intro-power" type="button" aria-label="Power on"></button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="site" id="site">
+  <a class="skip-link" href="#about">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- ============ Header ============ -->
+  <header class="site-header">
+    <a class="logo" href="#home" aria-label="Poojitha Ramkumar, home" data-magnetic><span>&lt;</span>pr<span>&gt;</span></a>
+
+    <nav class="nav-pill" aria-label="Main">
+      <span class="nav-indicator" aria-hidden="true"></span>
+      <a href="#home" data-nav-link="home"><span data-magnetic="0.18">Home</span></a>
+      <a href="#about" data-nav-link="about"><span data-magnetic="0.18">About</span></a>
+      <a href="#work" data-nav-link="work"><span data-magnetic="0.18">Work</span></a>
+      <a href="#education" data-nav-link="education"><span data-magnetic="0.18">Education</span></a>
+      <a href="#contact" data-nav-link="contact"><span data-magnetic="0.18">Contact</span></a>
+    </nav>
+
+    <div class="cv-group">
+      <a class="btn btn-cv" href="./assets/resume.pdf" target="_blank" rel="noopener noreferrer" data-magnetic>Open CV <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg><span class="sr-only">(PDF, opens in a new tab)</span></a>
+      <a class="btn-round cv-download" href="./assets/resume.pdf" download="Poojitha_Ramkumar_Resume.pdf" aria-label="Download CV as PDF" title="Download CV" data-magnetic><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+    </div>
+
+    <button class="menu-btn" id="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <!-- ============ Home ============ -->
+    <section class="hero" id="home" data-nav="home" tabindex="-1">
+      <div class="container hero-inner">
+        <h1 class="hero-name">
+          <span class="sr-only">Poojitha Ramkumar</span>
+          <span class="hero-row" aria-hidden="true" data-decrypt>Poojitha</span>
+          <span class="hero-row hero-row--surname" aria-hidden="true" data-decrypt>Ramkumar</span>
+        </h1>
+        <div class="hero-grid">
+          <p class="hero-intro" data-hero-in>Second-year computer science student at Chennai Institute of Technology. I like understanding how things work, from web apps to the security around them, and building practical projects along the way.</p>
+          <div data-hero-in>
+            <a class="btn btn-dark" href="#work" data-magnetic>See my work <svg class="icon icon-down" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="ticker" id="ticker">
+        <div class="ticker-track">
+          <ul class="ticker-group">
+            <li>cybersecurity</li><li>web development</li><li>artificial intelligence</li><li>open source</li><li>backend</li><li>Linux</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ About ============ -->
+    <section class="section section--sand" id="about" data-nav="about" tabindex="-1">
+      <div class="container">
+        <div class="about-grid">
+          <div>
+            <h2 class="section-title" data-split>Curious about how things hold up.</h2>
+            <p class="about-text" data-words>I am a second-year B.E. Computer Science and Engineering student at Chennai Institute of Technology (2025 to 2029). What excites me most is dissecting systems—understanding how software architectures fit together, where digital interfaces expose security vulnerabilities, and how defensive engineering keeps critical applications stable. I combine hands-on full-stack development with a deliberate, disciplined dive into cybersecurity, defensive programming, and backend workflows.</p>
+            <div class="beyond reveal">
+              <h3>Beyond the screen</h3>
+              <ul>
+                <li>Photography</li><li>Drawing</li><li>Swimming</li><li>Badminton</li><li>Biking</li><li>Hiking</li><li>Travel</li>
+              </ul>
+            </div>
+          </div>
+          <div class="arch-wrap" data-parallax="0.04">
+            <figure class="arch">
+              <div class="arch-frame">
+                <span class="arch-mono" aria-hidden="true" data-parallax="-0.03">PR</span>
+                <figcaption>Poojitha Ramkumar</figcaption>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3 class="sub-title" data-split>Technical Skills &amp; Focus Areas</h3>
+          <p class="sub-lede">Practical foundations built through coursework, projects, and active curiosity.</p>
+          <ul class="skills">
+            <li class="reveal"><div class="skill-tile"><h4>Languages</h4><ul><li>Java</li><li>Python</li><li>C++</li><li>C</li></ul></div></li>
+            <li class="reveal"><div class="skill-tile"><h4>Frontend</h4><ul><li>HTML</li><li>CSS</li><li>JavaScript</li><li>React</li><li>Vite</li><li>Tailwind CSS</li></ul></div></li>
+            <li class="reveal"><div class="skill-tile"><h4>Backend &amp; Databases</h4><ul><li>FastAPI</li><li>Flask</li><li>REST API concepts</li><li>SQLAlchemy</li><li>Pydantic</li><li>Uvicorn</li><li>MySQL</li><li>SQLite</li><li>JDBC</li></ul></div></li>
+            <li class="reveal"><div class="skill-tile"><h4>Python &amp; Scraping</h4><ul><li>Requests</li><li>BeautifulSoup</li><li>Web scraping</li><li>HTML parsing</li><li>Regular expressions</li><li>URL parsing</li><li>hashlib</li></ul></div></li>
+            <li class="reveal"><div class="skill-tile"><h4>Tools &amp; Core Concepts</h4><ul><li>Git</li><li>GitHub</li><li>VS Code</li><li>Linux</li><li>Ubuntu</li><li>VirtualBox</li><li>OOP</li><li>Data structures &amp; algorithms</li><li>Database design &amp; ER models</li></ul></div></li>
+            <li class="reveal"><div class="skill-tile skill-tile--exploring"><h4>Security <span class="badge">Exploring</span></h4><ul><li>Password analysis</li><li>Hash generation &amp; analysis</li><li>MD5</li><li>SHA-1</li><li>SHA-256</li><li>URL analysis</li><li>Password hashing concepts</li><li>JWT concepts</li></ul></div></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3 class="sub-title" data-split>Hackathons</h3>
+          <p class="sub-lede">Hands-on collaborative building and problem solving under time-bound constraints. (Participation)</p>
+          <ul class="hackathons">
+            <li class="reveal"><div class="hack-row"><strong>Hack Fusion 2026</strong><span>Chennai Institute of Technology</span><em class="pill">Participant</em></div></li>
+            <li class="reveal"><div class="hack-row"><strong>Women Who Master Hackathon</strong><span>Organized by Logitech &amp; Aspire For Her</span><em class="pill">Participant</em></div></li>
+            <li class="reveal"><div class="hack-row"><strong>Adobe University Hackathon</strong><span>Adobe</span><em class="pill">Participant</em></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Work ============ -->
+    <section class="section" id="work" data-nav="work" tabindex="-1">
+      <div class="container">
+        <div class="work-head">
+          <div>
+            <h2 class="section-title" data-split>Featured Projects</h2>
+            <p class="section-lede">Selected software projects built to explore systems, security, and developer utilities.</p>
+          </div>
+          <div class="filters" role="group" aria-label="Filter projects by status">
+            <button type="button" data-filter="all" aria-pressed="true">All <sup>5</sup></button>
+            <button type="button" data-filter="deployed" aria-pressed="false">Deployed <sup>1</sup></button>
+            <button type="button" data-filter="progress" aria-pressed="false">In progress <sup>2</sup></button>
+            <button type="button" data-filter="learning" aria-pressed="false">Learning <sup>2</sup></button>
+          </div>
+          <p class="sr-only" role="status" id="filter-status"></p>
+        </div>
+
+        <div class="stack" id="stack">
+          <!-- 01 -->
+          <article class="project" data-status="deployed" data-project="pomodoro">
+            <div class="project-card project-card--ivory">
+              <div class="project-inner">
+                <div class="project-copy">
+                  <p class="project-meta"><span class="status status--live">Deployed</span><span class="project-no">01 / 03</span></p>
+                  <h3 class="project-title">Cozy Pomodoro</h3>
+                  <p class="project-desc">A serene, high-utility Pomodoro timer designed for sustained deep work. Features configurable focus and break cycles, integrated task checklists, persistent session history, momentum tracking, a dedicated dark mode, and distraction-free fullscreen support.</p>
+                  <p class="project-tech"><span class="sr-only">Technologies: </span>React, Vite, JavaScript, CSS, localStorage, lucide-react</p>
+                  <div class="project-actions">
+                    <button class="btn btn-dark" type="button" data-open="pomodoro" data-magnetic>View details <svg class="icon icon-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+                    <a class="link-arrow" href="https://pomo-pomodoro.vercel.app" target="_blank" rel="noopener noreferrer">Live App <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a>
+                    <a class="link-arrow" href="https://github.com/pooji-tha11/Pomodoro-POMO" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a>
+                  </div>
+                </div>
+                <div class="visual visual--pomo" id="pomo" role="group" aria-label="Pomodoro timer demo">
+                  <div class="pomo-dial">
+                    <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-track" cx="100" cy="100" r="80"/><circle class="ring-fill" cx="100" cy="100" r="80"/></svg>
+                    <div class="pomo-read"><span class="pomo-time" role="timer">25:00</span><span>Focus Session</span></div>
+                  </div>
+                  <div class="pomo-controls">
+                    <button class="btn-round" type="button" id="pomo-toggle" aria-label="Start timer"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+                    <button class="btn-round btn-round--ghost" type="button" id="pomo-reset" aria-label="Reset timer"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
+                    <button class="pomo-dark" type="button" id="pomo-dark" aria-pressed="false">Dark Mode</button>
+                  </div>
+                  <p class="visual-labels"><span>Task Panel</span><span>Session History</span></p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02 -->
+          <article class="project" data-status="progress" data-project="toolkit">
+            <div class="project-card project-card--dark on-dark">
+              <div class="project-inner">
+                <div class="project-copy">
+                  <p class="project-meta"><span class="status">In progress</span><span class="project-no">02 / 03</span></p>
+                  <h3 class="project-title">Cyber Security Assessment Toolkit</h3>
+                  <p class="project-desc">A modular Flask toolkit developed to study fundamental security concepts hands-on. Implements password strength analysis, cryptographic hash generation (MD5, SHA-1, SHA-256), and URL safety verification. Network port scanning is planned for future implementation.</p>
+                  <p class="project-tech"><span class="sr-only">Technologies: </span>Python, Flask, HTML, CSS, Bootstrap, hashlib, regular expressions</p>
+                  <div class="project-actions">
+                    <button class="btn btn-light" type="button" data-open="toolkit" data-magnetic>View details <svg class="icon icon-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+                    <a class="link-arrow" href="https://github.com/pooji-tha11/cyber-toolkit" target="_blank" rel="noopener noreferrer">GitHub Repository <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a>
+                  </div>
+                </div>
+                <div class="visual visual--hash" role="group" aria-label="In-Browser Concept Demo">
+                  <p class="visual-title">In-Browser Concept Demo</p>
+                  <label for="pw">Test a password or string</label>
+                  <input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="demo-note">
+                  <div class="meter-head"><span>Complexity Meter</span><output id="pw-label" for="pw">None</output></div>
+                  <div class="meter" aria-hidden="true"><span id="pw-bar"></span></div>
+                  <p class="digest-label">Live SHA-256 Digest <span>(crypto.subtle)</span></p>
+                  <output class="digest" id="pw-hash" for="pw" aria-live="off"></output>
+                  <p class="visual-note" id="demo-note">Illustration demonstrating the toolkit’s core concepts directly in your browser.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03 -->
+          <article class="project" data-status="progress" data-project="prepsphere">
+            <div class="project-card project-card--sand">
+              <div class="project-inner">
+                <div class="project-copy">
+                  <p class="project-meta"><span class="status">In progress</span><span class="project-no">03 / 03</span></p>
+                  <h3 class="project-title">PrepSphere</h3>
+                  <p class="project-sub">Placement Preparation Tracker</p>
+                  <p class="project-desc">An all-in-one placement preparation workspace architected to track DSA practice across topics and difficulty tiers, showcase technical projects, organize STAR-framework interview narratives, record target job applications, monitor study goals, and manage multiple resume iterations.</p>
+                  <p class="project-tech"><span class="sr-only">Technologies: </span>Java, Spring Boot, React, Vite, Tailwind CSS, MySQL, JDBC</p>
+                  <div class="project-actions">
+                    <button class="btn btn-dark" type="button" data-open="prepsphere" data-magnetic>View details <svg class="icon icon-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+                    <a class="link-arrow" href="https://github.com/pooji-tha11/Placement_prep_tracker" target="_blank" rel="noopener noreferrer">GitHub Repository <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a>
+                  </div>
+                </div>
+                <div class="visual visual--prep">
+                  <p class="visual-title">Tracker Dashboard Concept</p>
+                  <dl class="bars">
+                    <div style="--v:.78"><dt>Data Structures &amp; Algorithms</dt><dd>250+ Solved</dd></div>
+                    <div style="--v:.60"><dt>STAR Interview Stories</dt><dd>6 Scenarios</dd></div>
+                    <div style="--v:.88"><dt>Core Java 21 &amp; JDBC</dt><dd>5 Modules</dd></div>
+                    <div style="--v:.45"><dt>Application Tracking</dt><dd>Active Pipelines</dd></div>
+                  </dl>
+                  <p class="visual-note">Designed to streamline campus recruitment preparation end-to-end.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Explorations -->
+        <div class="subsection explorations" id="explorations" data-status="learning">
+          <h3 class="sub-title" data-split>Smaller Things &amp; Explorations</h3>
+          <p class="sub-lede">Targeted learning exercises and API prototypes.</p>
+
+          <div class="roadmap" role="tablist" aria-label="Learning milestones">
+            <svg viewBox="0 0 720 100" preserveAspectRatio="none" aria-hidden="true"><path class="road-base" d="M180 50H540"/><path class="road-fill" d="M180 50H540" pathLength="1"/></svg>
+            <button class="road-node" type="button" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" aria-label="Milestone 01: Python Web Scraping"><span data-magnetic="0.25">01</span></button>
+            <button class="road-node" type="button" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1" aria-label="Milestone 02: FastAPI Blog API"><span data-magnetic="0.25">02</span></button>
+          </div>
+
+          <div class="road-panels" data-parallax="0.025">
+            <article class="road-card" id="panel-1" role="tabpanel" aria-labelledby="tab-1" data-project="scraping">
+              <p class="project-meta"><span class="status">Learning Project</span><span class="project-no">Milestone 01 / 02</span></p>
+              <h4 class="road-title">Python Web Scraping</h4>
+              <p class="project-tech">Python • Requests • BeautifulSoup • MySQL</p>
+              <p>A learning project focused on automated web data extraction and structured persistence. Built custom scraping workflows utilizing Requests and BeautifulSoup to parse page hierarchies, extract metadata, clean datasets, and persist information into MySQL tables.</p>
+              <div class="project-actions">
+                <button class="btn btn-dark" type="button" data-open="scraping" data-magnetic>View details <svg class="icon icon-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+                <a class="link-arrow" href="https://github.com/pooji-tha11/WebScraping" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a>
+              </div>
+            </article>
+            <article class="road-card" id="panel-2" role="tabpanel" aria-labelledby="tab-2" data-project="blog">
+              <p class="project-meta"><span class="status">Learning Project</span><span class="project-no">Milestone 02 / 02</span></p>
+              <h4 class="road-title">FastAPI Blog API</h4>
+              <p class="project-tech">FastAPI • SQLite • SQLAlchemy • Pydantic</p>
+              <p>A backend learning exercise developed to practice structured API engineering. Implements 4 CRUD operations for blog posts, schema validation via Pydantic, and persistence through SQLite with SQLAlchemy ORM. JWT authentication is currently an architectural concept being explored for integration.</p>
+              <div class="project-actions">
+                <button class="btn btn-dark" type="button" data-open="blog" data-magnetic>View details <svg class="icon icon-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+                <a class="link-arrow" href="https://github.com/pooji-tha11/FastAPI-Project-" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Experience ============ -->
+    <div class="curtain curtain--ivory">
+      <section class="section section--dark on-dark" id="experience" data-nav="work" data-curtain>
+        <div class="container">
+          <h2 class="section-title" data-split>Experience &amp; Internships</h2>
+          <p class="section-lede">Practical industry exposure in ticketing systems, prompt engineering, open-source initiatives, and full-stack development.</p>
+
+          <ol class="timeline" id="timeline">
+            <li class="entry">
+              <article class="entry-card">
+                <p class="entry-date">11 Nov 2026 – 11 Dec 2026 • Onsite • Ongoing</p>
+                <h3>AI Developer Intern</h3>
+                <p class="entry-org">Infologia Technologies Pvt. Ltd.</p>
+                <p>Working on building an internal ticketing tool and system (currently in the research and architecture stage). Analyzing ticketing requirements, issue lifecycle workflows, and foundational system design.</p>
+              </article>
+            </li>
+            <li class="entry">
+              <article class="entry-card">
+                <p class="entry-date">November 2026 • ~2 Weeks</p>
+                <h3>Prompt Engineer Intern</h3>
+                <p class="entry-org">InAmigos Foundation</p>
+                <p>Investigated prompt structure, role assignment methodologies, and the STAR framework to calibrate generative outputs for predictable, structured business communication.</p>
+              </article>
+            </li>
+            <li class="entry">
+              <article class="entry-card">
+                <p class="entry-date">August 2026 – Present</p>
+                <h3>Technical Member</h3>
+                <p class="entry-org">FOSS Club • Chennai Institute of Technology</p>
+                <p>Conducted an introductory Linux workshop covering command-line fundamentals, directory navigation, and system tool configuration for peers. Actively participating in club initiatives and beginning to explore open-source contributions.</p>
+              </article>
+            </li>
+            <li class="entry">
+              <article class="entry-card">
+                <p class="entry-date">14 May 2026 – 12 Jun 2026</p>
+                <h3>Software Developer Intern</h3>
+                <p class="entry-org">LambdaDigital</p>
+                <p>Implemented modular full-stack application features utilizing React.js and FastAPI. Integrated frontend UI components with backend API endpoints, worked with entity-relationship (ER) models, participated in feature planning, and maintained version control workflows with Git and GitHub.</p>
+              </article>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ Education ============ -->
+    <section class="section section--sand" id="education" data-nav="education" tabindex="-1">
+      <div class="container">
+        <h2 class="section-title" data-split>Education &amp; Credentials</h2>
+        <ul class="education">
+          <li class="reveal"><article class="edu-card">
+            <div><p class="edu-level">Undergraduate Degree</p><h3>Bachelor of Engineering — Computer Science &amp; Engineering</h3><p>Chennai Institute of Technology, Anna University Affiliated</p></div>
+            <p class="edu-score"><strong>2025 – 2029</strong><span>Second Year (Current)</span></p>
+          </article></li>
+          <li class="reveal"><article class="edu-card">
+            <div><p class="edu-level">Higher Secondary • 11th &amp; 12th</p><h3>Higher Secondary Education</h3><p>Narayana e-Techno School, Pallavaram</p></div>
+            <p class="edu-score"><strong>86.0%</strong><span>12th Board Score</span></p>
+          </article></li>
+          <li class="reveal"><article class="edu-card">
+            <div><p class="edu-level">Secondary School • 9th &amp; 10th</p><h3>Secondary School Education</h3><p>Narayana e-Techno School, Medavakkam</p></div>
+            <p class="edu-score"><strong>92.2%</strong><span>10th Board Score</span></p>
+          </article></li>
+        </ul>
+
+        <div class="subsection">
+          <h3 class="sub-title" data-split>Certifications &amp; Professional Simulations</h3>
+          <p class="sub-lede">Independent verified credentials and industry simulations.</p>
+          <ul class="certs">
+            <li class="reveal"><div class="cert-row"><div><strong>Oracle Cloud Infrastructure Certified AI Foundations Associate</strong><span class="cert-cat">Cloud &amp; AI</span></div><span>Oracle</span><time datetime="2026-09-19">19 Sep 2026</time></div></li>
+            <li class="reveal"><div class="cert-row"><div><strong>NPTEL Ethical Hacking</strong><span class="cert-cat">Cybersecurity</span></div><span>IIT Kharagpur / NPTEL (12 weeks, 58%)</span><span>Jul – Oct 2026</span></div></li>
+            <li class="reveal"><div class="cert-row"><div><strong>Deloitte Cyber Job Simulation</strong><span class="cert-cat">Job Simulation</span></div><span>Deloitte • Forage</span><time datetime="2026-03-29">29 Mar 2026</time></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Contact + footer ============ -->
+  <div class="curtain curtain--sand">
+    <div class="closing on-dark" data-curtain>
+      <section class="contact" id="contact" data-nav="contact" tabindex="-1" aria-labelledby="contact-title">
+        <div class="container">
+          <p class="eyebrow">Get in touch</p>
+          <div data-parallax="0.03"><h2 class="contact-title" id="contact-title" data-split>Say hello.</h2></div>
+          <p class="contact-text">Whether you would like to discuss defensive security, open-source projects, collaborate on backend engineering, or simply talk tech—my inbox is always open.</p>
+          <ul class="contact-links">
+            <li><a class="btn btn-outline" href="mailto:poojitharamk11@gmail.com" data-magnetic><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg> Email Me</a></li>
+            <li><a class="btn btn-outline" href="https://www.linkedin.com/in/poojitha-ramkumar/" target="_blank" rel="noopener noreferrer" data-magnetic><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg> LinkedIn</a></li>
+            <li><a class="btn btn-outline" href="https://github.com/pooji-tha11" target="_blank" rel="noopener noreferrer" data-magnetic><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub</a></li>
+          </ul>
+          <div class="copy-row">
+            <span id="email-text">poojitharamk11@gmail.com</span>
+            <button type="button" class="copy-btn" id="copy-email"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy email</span></button>
+          </div>
+        </div>
+      </section>
+      <footer class="footer">
+        <div class="container footer-row">
+          <p>© 2026 Poojitha Ramkumar, Chennai</p>
+          <a class="link-arrow" href="#home">Back to top</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Mobile menu ============ -->
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-inner" data-lenis-prevent>
+    <button class="btn-round btn-round--ghost dialog-close" type="button" data-close aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <nav aria-label="Mobile">
+      <a href="#home" data-nav-link="home" style="--i:0">Home</a>
+      <a href="#about" data-nav-link="about" style="--i:1">About</a>
+      <a href="#work" data-nav-link="work" style="--i:2">Work</a>
+      <a href="#education" data-nav-link="education" style="--i:3">Education</a>
+      <a href="#contact" data-nav-link="contact" style="--i:4">Contact</a>
+    </nav>
+    <div class="menu-foot" style="--i:5">
+      <a class="btn btn-cv" href="./assets/resume.pdf" target="_blank" rel="noopener noreferrer">Open CV <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg><span class="sr-only">(PDF, opens in a new tab)</span></a>
+      <a class="btn-round cv-download" href="./assets/resume.pdf" download="Poojitha_Ramkumar_Resume.pdf" aria-label="Download CV as PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ Project drawer ============ -->
+<dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+  <div class="drawer-inner">
+    <div class="drawer-bar">
+      <span class="project-no" id="drawer-count"></span>
+      <button class="btn-round btn-round--ghost dialog-close" type="button" data-close aria-label="Close details"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawer-body" data-lenis-prevent tabindex="-1"></div>
+    <div class="drawer-nav">
+      <button type="button" class="link-arrow" data-step="-1"><svg class="icon icon-left" aria-hidden="true"><use href="#i-arrow-left"/></svg> Previous</button>
+      <button type="button" class="link-arrow" data-step="1">Next <svg class="icon icon-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </div>
+  </div>
+</dialog>
+
+<template id="detail-pomodoro">
+  <span class="status status--live">Deployed</span>
+  <h2 id="drawer-title">Cozy Pomodoro</h2>
+  <p class="drawer-lede">A serene, high-utility Pomodoro timer designed for sustained deep work.</p>
+  <h3>Features</h3>
+  <ul class="drawer-list"><li>Configurable focus and break cycles</li><li>Integrated task checklists</li><li>Persistent session history</li><li>Momentum tracking</li><li>A dedicated dark mode</li><li>Distraction-free fullscreen support</li></ul>
+  <h3>Technologies</h3>
+  <ul class="chips"><li>React</li><li>Vite</li><li>JavaScript</li><li>CSS</li><li>localStorage</li><li>lucide-react</li></ul>
+  <div class="drawer-actions">
+    <a class="btn btn-cv" href="https://pomo-pomodoro.vercel.app" target="_blank" rel="noopener noreferrer">Live App <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a>
+    <a class="btn btn-line" href="https://github.com/pooji-tha11/Pomodoro-POMO" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a>
+  </div>
+</template>
+
+<template id="detail-toolkit">
+  <span class="status">In progress</span>
+  <h2 id="drawer-title">Cyber Security Assessment Toolkit</h2>
+  <p class="drawer-lede">A modular Flask toolkit developed to study fundamental security concepts hands-on.</p>
+  <h3>Implemented</h3>
+  <ul class="drawer-list"><li>Password strength analysis</li><li>Cryptographic hash generation (MD5, SHA-1, SHA-256)</li><li>URL safety verification</li></ul>
+  <h3>Planned</h3>
+  <ul class="drawer-list drawer-list--planned"><li>Network port scanning</li></ul>
+  <h3>Technologies</h3>
+  <ul class="chips"><li>Python</li><li>Flask</li><li>HTML</li><li>CSS</li><li>Bootstrap</li><li>hashlib</li><li>regular expressions</li></ul>
+  <div class="drawer-actions"><a class="btn btn-cv" href="https://github.com/pooji-tha11/cyber-toolkit" target="_blank" rel="noopener noreferrer">GitHub Repository <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a></div>
+</template>
+
+<template id="detail-prepsphere">
+  <span class="status">In progress</span>
+  <h2 id="drawer-title">PrepSphere</h2>
+  <p class="drawer-lede">An all-in-one placement preparation workspace. Designed to streamline campus recruitment preparation end-to-end.</p>
+  <h3>Placement Preparation Tracker</h3>
+  <ul class="drawer-list"><li>Track DSA practice across topics and difficulty tiers</li><li>Showcase technical projects</li><li>Organize STAR-framework interview narratives</li><li>Record target job applications</li><li>Monitor study goals</li><li>Manage multiple resume iterations</li></ul>
+  <h3>Tracker Dashboard Concept</h3>
+  <table class="drawer-table"><tbody>
+    <tr><th scope="row">Data Structures &amp; Algorithms</th><td>250+ Solved</td></tr>
+    <tr><th scope="row">STAR Interview Stories</th><td>6 Scenarios</td></tr>
+    <tr><th scope="row">Core Java 21 &amp; JDBC</th><td>5 Modules</td></tr>
+    <tr><th scope="row">Application Tracking</th><td>Active Pipelines</td></tr>
+  </tbody></table>
+  <h3>Technologies</h3>
+  <ul class="chips"><li>Java</li><li>Spring Boot</li><li>React</li><li>Vite</li><li>Tailwind CSS</li><li>MySQL</li><li>JDBC</li></ul>
+  <div class="drawer-actions"><a class="btn btn-cv" href="https://github.com/pooji-tha11/Placement_prep_tracker" target="_blank" rel="noopener noreferrer">GitHub Repository <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a></div>
+</template>
+
+<template id="detail-scraping">
+  <span class="status">Learning Project</span>
+  <h2 id="drawer-title">Python Web Scraping</h2>
+  <p class="drawer-lede">A learning project focused on automated web data extraction and structured persistence.</p>
+  <h3>Scraping workflow</h3>
+  <ul class="drawer-list"><li>Parse page hierarchies with Requests and BeautifulSoup</li><li>Extract metadata</li><li>Clean datasets</li><li>Persist information into MySQL tables</li></ul>
+  <h3>Technologies</h3>
+  <ul class="chips"><li>Python</li><li>Requests</li><li>BeautifulSoup</li><li>MySQL</li></ul>
+  <div class="drawer-actions"><a class="btn btn-cv" href="https://github.com/pooji-tha11/WebScraping" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a></div>
+</template>
+
+<template id="detail-blog">
+  <span class="status">Learning Project</span>
+  <h2 id="drawer-title">FastAPI Blog API</h2>
+  <p class="drawer-lede">A backend learning exercise developed to practice structured API engineering.</p>
+  <h3>Implemented</h3>
+  <ul class="drawer-list"><li>4 CRUD operations for blog posts</li><li>Schema validation via Pydantic</li><li>Persistence through SQLite with SQLAlchemy ORM</li></ul>
+  <h3>Being explored</h3>
+  <ul class="drawer-list drawer-list--planned"><li>JWT authentication, currently an architectural concept</li></ul>
+  <h3>Technologies</h3>
+  <ul class="chips"><li>FastAPI</li><li>SQLite</li><li>SQLAlchemy</li><li>Pydantic</li></ul>
+  <div class="drawer-actions"><a class="btn btn-cv" href="https://github.com/pooji-tha11/FastAPI-Project-" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></a></div>
+</template>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+</body>
+</html>
