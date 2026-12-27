@@ -615,20 +615,104 @@
         });
     });
 
-    const timeline = $('#timeline');
+    buildChapters();
+  }
+
+  /* ── Experience chapters ──────────────────────────────────────────── */
+  function buildChapters() {
+    const box = $('#chapters');
+    const list = $('.chapters-list', box);
+    const chapters = $$('.chapter', list);
+    const stage = $('.chapters-stage', box);
+    const canvas = $('canvas', stage);
+    const ctx = canvas.getContext('2d');
+    const css = getComputedStyle(root);
+    const paper = css.getPropertyValue('--bg-ivory').trim();
+    const ink = css.getPropertyValue('--border-caramel').trim();
+    const logos = chapters.map(chapter => $('img', chapter));
+    const previous = document.createElement('canvas'); // what was showing when a change began
+    const change = { progress: 1 };
+    let current = -1;
+    canvas.width = 0; // sized by the observer, and left at zero while the stage is hidden
+
+    function paintLogo(index) {
+      const size = canvas.width;
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, size, size);
+      const logo = logos[index];
+      if (!logo?.naturalWidth) return;
+      const scale = size * Math.min(0.82 / logo.naturalWidth, 0.7 / logo.naturalHeight); // wide logos get more room
+      const w = logo.naturalWidth * scale, h = logo.naturalHeight * scale;
+      ctx.drawImage(logo, (size - w) / 2, (size - h) / 2, w, h);
+    }
+    // Halftone wipe: dots swell from the bottom up, then the next logo opens inside them.
+    const CELLS = 30;
+    const grain = Array.from({ length: CELLS * CELLS }, () => Math.random() * 0.22);
+    function dots(phase) {
+      const cell = canvas.width / CELLS;
+      ctx.beginPath();
+      for (let row = 0; row < CELLS; row++) {
+        for (let col = 0; col < CELLS; col++) {
+          const delay = (1 - row / (CELLS - 1)) * 0.38 + grain[row * CELLS + col];
+          const grow = clamp(0, 1, (change.progress - delay - phase) / 0.2);
+          if (!grow) continue;
+          const x = (col + 0.5) * cell, y = (row + 0.5) * cell, r = grow * cell * 0.74;
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+        }
+      }
+    }
+    function paint() {
+      if (!canvas.width) return;
+      if (change.progress >= 1) { paintLogo(current); return; }
+      ctx.drawImage(previous, 0, 0);
+      dots(0);
+      ctx.fillStyle = ink;
+      ctx.fill();
+      ctx.save();
+      dots(0.2);
+      ctx.clip();
+      paintLogo(current);
+      ctx.restore();
+    }
+    function show(index) {
+      if (index === current) return;
+      const first = current < 0;
+      chapters.forEach((chapter, i) => chapter.classList.toggle('is-active', i === index));
+      if (canvas.width) {
+        previous.width = previous.height = canvas.width;
+        previous.getContext('2d').drawImage(canvas, 0, 0);
+      }
+      current = index;
+      gsap.killTweensOf(change);
+      if (first) { change.progress = 1; paint(); return; }
+      change.progress = 0;
+      gsap.to(change, { progress: 1, duration: 1.05, ease: 'power1.inOut', onUpdate: paint });
+    }
+
+    new ResizeObserver(() => {
+      const size = Math.round(stage.clientWidth * Math.min(devicePixelRatio, 2));
+      if (!size || size === canvas.width) return;
+      canvas.width = canvas.height = size;
+      change.progress = 1;
+      gsap.killTweensOf(change);
+      paint();
+    }).observe(stage);
+    logos.forEach(logo => { if (!logo.complete) logo.addEventListener('load', paint, { once: true }); });
+
     const fill = document.createElement('li');
-    fill.className = 'timeline-fill';
+    fill.className = 'chapters-fill';
     fill.setAttribute('role', 'presentation');
     fill.setAttribute('aria-hidden', 'true');
-    timeline.append(fill);
+    list.append(fill);
     gsap.fromTo(fill, { scaleY: 0 }, {
       scaleY: 1, ease: 'none',
-      scrollTrigger: { trigger: timeline, start: 'top 80%', end: 'bottom 80%', scrub: 0.3 }
+      scrollTrigger: { trigger: list, start: () => `top+=${fill.offsetTop} center`, end: 'bottom center', scrub: true, invalidateOnRefresh: true }
     });
-    $$('.entry', timeline).forEach(entry => ScrollTrigger.create({
-      trigger: entry, start: 'top 75%',
-      onEnter: () => entry.classList.add('is-active'),
-      onLeaveBack: () => entry.classList.remove('is-active')
+    show(0);
+    chapters.forEach((chapter, i) => ScrollTrigger.create({
+      trigger: chapter, start: 'top center', end: 'bottom center',
+      onToggle: self => { if (self.isActive) show(i); }
     }));
   }
 
