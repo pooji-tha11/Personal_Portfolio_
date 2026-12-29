@@ -423,19 +423,19 @@ window.createIntroScene = (THREE, gsap, host) => {
         .to(unit.position, { z: -0.04, duration: 0.06, yoyo: true, repeat: 1 }, 0.83)
         .to(state, { power: 1, duration: 0.35, ease: 'power3.out' }, 0.88)
         .to(state, { glow: 3.6, duration: 0.5 }, 0.88)
-        .to(led.material, { emissiveIntensity: 0.5, duration: 0.09, yoyo: true, repeat: 9 }, 1);
-      await play(timeline);
+        .to(led.material, { emissiveIntensity: 0.5, duration: 0.09, yoyo: true, repeat: 3 }, 1);
+      await play(timeline.timeScale(1.6));
     },
     line(count, total) {
       state.lines = count;
-      gsap.to(state, { bar: count / total, duration: 0.36, ease: 'none' });
+      gsap.to(state, { bar: count / total, duration: 0.13, ease: 'none' });
       for (let i = 0; i < 5; i++) tap(keys[Math.floor(Math.random() * keys.length)], i * 0.07);
     },
     ready() {
       state.stage = 'ready';
       return play(gsap.timeline()
-        .to(state, { typed: greeting.length, duration: 0.7, ease: 'none' })
-        .to(view, { pull: 0.96, duration: 1.4, ease: 'power2.inOut' }, 0));
+        .to(state, { typed: greeting.length, duration: 0.5, ease: 'none' })
+        .to(view, { pull: 0.96, duration: 0.7, ease: 'power2.inOut' }, 0));
     },
     /** Echo the visitor's own typing on the 3D keyboard. */
     press(event) {

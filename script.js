@@ -20,6 +20,58 @@
     root.classList.add('motion');
   }
 
+  /* ── Decrypt effect: text settles out of cipher characters ─────────── */
+  const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#*!%&?';
+  const glyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+  const scrambling = new WeakMap();
+  function decrypt(el, { duration = 700, spread = 0.6 } = {}) {
+    if (!motion) return;
+    scrambling.get(el)?.();
+    const original = el.textContent;
+    const label = el.getAttribute('aria-label');
+    // Real letters are measured first and every slot keeps its width, so lines never re-wrap.
+    el.textContent = '';
+    const slots = [];
+    original.split(/(\s+)/).forEach(part => {
+      if (!part.trim()) { el.append(part); return; }
+      const word = document.createElement('span');
+      word.className = 'dw';
+      [...part].forEach(letter => {
+        const slot = document.createElement('span');
+        slot.className = 'dc';
+        slot.textContent = letter;
+        word.append(slot);
+        slots.push([slot, letter]);
+      });
+      el.append(word);
+    });
+    const widths = slots.map(([slot]) => slot.getBoundingClientRect().width);
+    slots.forEach(([slot], i) => { slot.style.width = `${widths[i]}px`; });
+    el.setAttribute('aria-label', original);
+    const started = performance.now();
+    let last = 0;
+    const tick = () => {
+      const now = performance.now();
+      const p = (now - started) / duration;
+      const roll = now - last > 45;
+      if (roll) last = now;
+      slots.forEach(([slot, letter], i) => {
+        const done = p >= (1 - spread) + spread * (i / slots.length);
+        if (done) { if (slot.textContent !== letter) slot.textContent = letter; slot.classList.remove('is-cipher'); }
+        else if (roll) { slot.textContent = glyph(); slot.classList.add('is-cipher'); }
+      });
+      if (p >= 1) finish();
+    };
+    const finish = () => {
+      gsap.ticker.remove(tick);
+      scrambling.delete(el);
+      el.textContent = original;
+      if (label === null) el.removeAttribute('aria-label'); else el.setAttribute('aria-label', label);
+    };
+    scrambling.set(el, finish);
+    gsap.ticker.add(tick);
+  }
+
   /* ── Smooth scrolling ─────────────────────────────────────────────── */
   let lenis = null;
   if (motion && Lenis) {
@@ -74,7 +126,7 @@
 
   function placeIndicator() {
     const active = $('a[aria-current]', navPill);
-    if (!active) return;
+    if (!active) { indicator.style.width = '0'; return; } // Home is the logo, not a pill entry
     indicator.style.left = `${active.offsetLeft}px`;
     indicator.style.width = `${active.offsetWidth}px`;
   }
@@ -90,6 +142,19 @@
   }, { rootMargin: '-45% 0px -55% 0px' });
   $$('[data-nav]').forEach(section => navObserver.observe(section));
   addEventListener('resize', placeIndicator);
+
+  /* ── Header line, and the phone CV button steps aside while reading ── */
+  let lastScroll = scrollY;
+  const onScroll = () => {
+    const y = Math.max(0, scrollY);
+    root.classList.toggle('is-scrolled', y > 8);
+    if (y < 80) root.classList.remove('is-reading');
+    else if (Math.abs(y - lastScroll) > 6) root.classList.toggle('is-reading', y > lastScroll);
+    else return;
+    lastScroll = y;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
   /* ── Dialogs: mobile menu and project drawer ──────────────────────── */
   const menu = $('#menu');
@@ -126,11 +191,11 @@
     menuButton.setAttribute('aria-expanded', 'true');
     openDialog(menu);
   });
-  matchMedia('(min-width: 821px)').addEventListener('change', event => {
+  matchMedia('(min-width: 961px)').addEventListener('change', event => {
     if (event.matches) closeDialog(menu);
   });
 
-  const projects = ['pomodoro', 'toolkit', 'prepsphere', 'scraping', 'blog'];
+  const projects = ['pomodoro', 'toolkit', 'prepsphere', 'tabitha', 'clunk', 'scraping', 'blog'];
   let currentProject = 0;
 
   function renderProject(index) {
@@ -145,6 +210,17 @@
     openDialog(drawer);
     drawerBody.focus({ preventScroll: true });
   }
+  // Extension demos start as a still picture and only move when asked to.
+  drawerBody.addEventListener('click', event => {
+    const button = event.target.closest('.demo button');
+    if (!button) return;
+    const img = $('img', button.parentElement);
+    img.dataset.still ??= img.getAttribute('src');
+    const playing = img.getAttribute('src') === img.dataset.demo;
+    img.src = playing ? img.dataset.still : img.dataset.demo;
+    $('span', button).textContent = playing ? 'Play demo' : 'Stop demo';
+    $('use', button).setAttribute('href', playing ? '#i-play' : '#i-pause');
+  });
   $$('[data-step]', drawer).forEach(button => button.addEventListener('click', () => {
     renderProject(currentProject + Number(button.dataset.step));
   }));
@@ -163,16 +239,17 @@
   }));
 
   /* ── Project filter ───────────────────────────────────────────────── */
+  const bench = $('#bench');
   const stack = $('#stack');
   const cards = $$('.project', stack);
-  const explorations = $('#explorations');
+  const extras = [$('#extensions'), $('#explorations')]; // two projects each
   const filterButtons = $$('[data-filter]');
   let filterRun = 0;
 
   async function applyFilter(name) {
     const run = ++filterRun;
     filterButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === name)));
-    const groups = [stack, explorations];
+    const groups = [bench, ...extras];
     const fade = (from, to, y) => Promise.all(groups.map(el => el.animate(
       [{ opacity: from, transform: `translateY(${y[0]}px)` }, { opacity: to, transform: `translateY(${y[1]}px)` }],
       { duration: to ? 450 : 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: to ? 'none' : 'forwards' }
@@ -181,63 +258,117 @@
 
     if (!reduced) await fade(1, 0, [0, 8]);
     if (run !== filterRun) return;
-    [...cards, explorations].forEach(el => { el.hidden = name !== 'all' && el.dataset.status !== name; });
+    [...cards, ...extras].forEach(el => { el.hidden = name !== 'all' && el.dataset.status !== name; });
     running().forEach(animation => animation.cancel());
-    buildStack();
+    bench.hidden = cards.every(card => card.hidden);
+    syncBench();
     if (motion) ScrollTrigger.refresh();
-    const count = name === 'learning' ? 2 : cards.filter(c => !c.hidden).length + (explorations.hidden ? 0 : 2);
+    const count = cards.filter(c => !c.hidden).length + extras.filter(el => !el.hidden).length * 2;
     $('#filter-status').textContent = `Showing ${count} ${count === 1 ? 'project' : 'projects'}`;
     if (!reduced) fade(0, 1, [14, 0]);
   }
   filterButtons.forEach(button => button.addEventListener('click', () => applyFilter(button.dataset.filter)));
 
-  /* ── Stacking project cards (desktop) ─────────────────────────────── */
-  const wide = matchMedia('(min-width: 861px)');
-  let stackTweens = [];
+  /* ── The project computer ─────────────────────────────────────────────
+     On wide screens one computer stays put while the projects scroll by, and
+     loads each one from its floppy disk. Elsewhere every project keeps its own screen. */
+  const wide = matchMedia('(min-width: 961px) and (min-height: 640px)');
+  const rig = $('#rig');
+  const rigScreen = $('#rig-screen');
+  const loadLine = $('.rig-load', rigScreen);
+  const flyer = $('#disk-fly');
+  const demos = cards.map(card => {
+    const visual = $('.visual', card);
+    return { card, visual, home: visual.parentElement, disk: $(`[data-disk="${card.dataset.project}"]`, rig) };
+  });
+  let loaded = -1;
+  let loading = null;
+  const benchOn = () => root.classList.contains('bench-on');
 
-  function buildStack() {
-    if (!motion) return;
-    stackTweens.forEach(tween => { tween.scrollTrigger?.kill(); tween.kill(); });
-    stackTweens = [];
-    stack.style.removeProperty('--card-h');
-    stack.style.removeProperty('--stick');
-    gsap.set($$('.project-card, .project-inner', stack), { clearProps: 'transform,opacity' });
-
-    const visible = cards.filter(card => !card.hidden);
-    if (!wide.matches || visible.length < 2) return;
-
-    // Equal heights, so a covered card never peeks out below the next one.
-    const height = Math.ceil(Math.max(...visible.map(card => card.offsetHeight)));
-    // Cards taller than the viewport stick by their lower edge, so all of it can be read.
-    const stick = Math.min(96, innerHeight - height - 24);
-    stack.style.setProperty('--card-h', `${height}px`);
-    stack.style.setProperty('--stick', `${stick}px`);
-
-    visible.slice(0, -1).forEach((card, i) => {
-      const timeline = gsap.timeline({
-        scrollTrigger: { trigger: visible[i + 1], start: `top ${stick + height}px`, end: `top ${stick}px`, scrub: true }
-      });
-      // Only the contents fade: a translucent card would show the one beneath it.
-      timeline.to($('.project-card', card), { scale: 0.94, ease: 'none' }, 0)
-        .to($('.project-inner', card), { opacity: 0.55, ease: 'none' }, 0);
-      stackTweens.push(timeline);
+  function showDemo(index) {
+    demos.forEach((demo, i) => {
+      demo.visual.hidden = i !== index;
+      demo.disk.classList.toggle('is-loaded', i === index);
+      demo.disk.setAttribute('aria-pressed', String(i === index));
+      demo.card.classList.toggle('is-current', i === index);
     });
   }
+  function loadProject(index) {
+    if (index === loaded || !benchOn()) return;
+    const demo = demos[index];
+    const first = loaded < 0;
+    // Finish an unfinished load at once: quick scrolling must never leave the screen half changed.
+    loading?.progress(1).kill();
+    loading = null;
+    const old = demos[loaded]?.visual;
+    loaded = index;
+    if (first) { showDemo(index); return; }
 
-  // Keyboard focus can land on a card hidden beneath the stack: scroll back to it.
-  stack.addEventListener('focusin', event => {
-    if (!stackTweens.length || !event.target.matches(':focus-visible')) return;
-    const box = event.target.getBoundingClientRect();
-    const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-    if (onTop && event.target.closest('.project').contains(onTop)) return;
-    const visible = cards.filter(card => !card.hidden);
-    const index = visible.indexOf(event.target.closest('.project'));
-    const step = visible[0].offsetHeight + parseFloat(getComputedStyle(stack).rowGap);
-    const stick = parseFloat(stack.style.getPropertyValue('--stick'));
-    const top = stack.getBoundingClientRect().top + scrollY + index * step - stick;
-    if (lenis) lenis.scrollTo(top, { duration: 0.8 });
-    else scrollTo(0, top);
-  });
+    demos.forEach((d, i) => {
+      d.disk.classList.toggle('is-loaded', i === index);
+      d.disk.setAttribute('aria-pressed', String(i === index));
+      d.card.classList.toggle('is-current', i === index);
+    });
+    const frame = rig.getBoundingClientRect();
+    const from = $('.disk-art', demo.disk).getBoundingClientRect();
+    const slot = $('.rig-slot', rig).getBoundingClientRect();
+    const command = `LOAD "${demo.visual.dataset.load}"`;
+    const typed = { n: 0 };
+    flyer.className = `disk-art disk-fly ${[...demo.disk.classList].find(c => c.startsWith('disk--'))}`;
+    gsap.set(flyer, {
+      autoAlpha: 1, width: from.width, height: from.height, rotateX: 0, scaleY: 1,
+      x: from.left - frame.left, y: from.top - frame.top
+    });
+    loading = gsap.timeline({ onComplete: () => { loading = null; } })
+      .to(old, { scaleY: 0.006, duration: 0.16, ease: 'power3.in' }, 0)
+      .to(old, { scaleX: 0, opacity: 0, duration: 0.12, ease: 'power2.in' }, 0.16)
+      .to(flyer, { x: slot.left - frame.left + (slot.width - from.width) / 2, y: slot.top - frame.top - from.height * 0.55, duration: 0.36, ease: 'power3.inOut' }, 0)
+      .to(flyer, { rotateX: 82, y: slot.top - frame.top - from.height / 2 + slot.height / 2, duration: 0.2, ease: 'power2.in' }, 0.34)
+      .to(flyer, { scaleX: 0.94, autoAlpha: 0, duration: 0.12 }, 0.54)
+      .to($('.rig-unit', rig), { y: 2, duration: 0.05, yoyo: true, repeat: 1 }, 0.56)
+      .add(() => { gsap.set(old, { clearProps: 'transform,opacity' }); showDemo(index); }, 0.6)
+      .set(demo.visual, { autoAlpha: 0 }, 0.601)
+      .set(loadLine, { autoAlpha: 1 }, 0.3)
+      .to(typed, { n: command.length, duration: 0.34, ease: 'none', onUpdate: () => { loadLine.textContent = `> ${command.slice(0, Math.round(typed.n))}`; } }, 0.3)
+      .set(loadLine, { autoAlpha: 0 }, 0.78)
+      .fromTo(demo.visual, { autoAlpha: 1, clipPath: 'inset(49% 0% 49% 0%)' }, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42, ease: 'expo.out', clearProps: 'clipPath,opacity,visibility' }, 0.78);
+    rig.classList.remove('is-reading-disk');
+    void rig.offsetWidth;
+    rig.classList.add('is-reading-disk');
+  }
+  // The project crossing the middle of the screen is the one in the drive.
+  const benchObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) loadProject(cards.indexOf(entry.target)); });
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  cards.forEach(card => benchObserver.observe(card));
+
+  function syncBench() {
+    const on = motion && wide.matches;
+    loading?.progress(1).kill();
+    loading = null;
+    gsap?.set(flyer, { autoAlpha: 0 });
+    if (on !== benchOn()) {
+      root.classList.toggle('bench-on', on);
+      demos.forEach(demo => { (on ? rigScreen : demo.home).append(demo.visual); });
+    }
+    if (!on) {
+      loaded = -1;
+      demos.forEach(demo => { demo.visual.hidden = false; demo.card.classList.remove('is-current'); });
+      return;
+    }
+    demos.forEach(demo => { demo.disk.hidden = demo.card.hidden; });
+    const middle = innerHeight / 2;
+    const visible = demos.map((demo, i) => i).filter(i => !demos[i].card.hidden);
+    const here = visible.find(i => demos[i].card.getBoundingClientRect().bottom > middle) ?? visible.at(-1);
+    loaded = -1;
+    if (here !== undefined) loadProject(here);
+  }
+  demos.forEach(({ disk, card }) => disk.addEventListener('click', () => {
+    const box = card.getBoundingClientRect();
+    const top = box.top + scrollY + box.height / 2 - (innerHeight + HEADER_OFFSET - 8) / 2;
+    if (lenis) lenis.scrollTo(top, { duration: 1.1, easing: easeInOutExpo });
+    else scrollTo({ top, behavior: 'smooth' });
+  }));
 
   /* ── Roadmap tabs ─────────────────────────────────────────────────── */
   const tabs = $$('.road-node');
@@ -297,10 +428,10 @@
       draw();
     });
     $('#pomo-reset').addEventListener('click', () => { stop(); left = TOTAL; draw(); });
-    $('#pomo-dark').addEventListener('click', event => {
-      const dark = box.classList.toggle('is-dark');
-      box.classList.toggle('on-dark', dark);
-      event.currentTarget.setAttribute('aria-pressed', String(dark));
+    $('#pomo-light').addEventListener('click', event => {
+      const light = box.classList.toggle('is-light');
+      box.classList.toggle('on-dark', !light);
+      event.currentTarget.setAttribute('aria-pressed', String(light));
     });
   })();
 
@@ -327,6 +458,7 @@
       label.textContent = name;
       bar.style.transform = `scaleX(${amount})`;
       bar.style.backgroundColor = colour;
+      if (!input.value) { output.textContent = 'Type above to see its hash.'; return; }
       if (!crypto.subtle) { output.textContent = 'Needs HTTPS or localhost.'; return; }
       const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.value));
       if (id !== run) return;
@@ -335,16 +467,6 @@
     input.addEventListener('input', update);
     update();
   })();
-
-  /* ── Demo: dashboard bars ─────────────────────────────────────────── */
-  const barObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-in');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.4 });
-  $$('.bars').forEach(bars => barObserver.observe(bars));
 
   /* ── Copy email and toast ─────────────────────────────────────────── */
   const toast = $('#toast');
@@ -392,11 +514,13 @@
 
   /* ── Pointer effects ──────────────────────────────────────────────── */
   if (finePointer) {
-    $$('.skill-tile').forEach(tile => tile.addEventListener('mousemove', event => {
-      const box = tile.getBoundingClientRect();
-      tile.style.setProperty('--mouse-x', `${event.clientX - box.left}px`);
-      tile.style.setProperty('--mouse-y', `${event.clientY - box.top}px`);
-    }));
+    // The computer turns very slightly to face the pointer.
+    rig.addEventListener('pointermove', event => {
+      const box = rig.getBoundingClientRect();
+      rig.style.setProperty('--ry', `${((event.clientX - box.left) / box.width - 0.5) * 5}deg`);
+      rig.style.setProperty('--rx', `${((event.clientY - box.top) / box.height - 0.5) * -3}deg`);
+    });
+    rig.addEventListener('pointerleave', () => { rig.style.removeProperty('--ry'); rig.style.removeProperty('--rx'); });
   }
 
   if (motion && finePointer) {
@@ -444,7 +568,6 @@
   }
 
   /* ── Hero name: decrypt ───────────────────────────────────────────── */
-  const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#*!%&?';
   const chars = [];
   $$('[data-decrypt]').forEach(row => {
     const letters = [...row.textContent];
@@ -462,7 +585,38 @@
       chars.push(inner);
     });
   });
+  let nameBusy = false;
+  const lockSlot = el => { const slot = el.parentElement; if (!slot.style.width) slot.style.width = `${slot.getBoundingClientRect().width}px`; };
+  const restore = el => { el.textContent = el.dataset.final; el.parentElement.style.width = ''; el.classList.remove('is-cipher'); };
+  // Scrolling away encrypts the name letter by letter; scrolling back decrypts it.
+  const order = chars.map((_, i) => ((i * 7) % chars.length) / chars.length);
+  function cipherName(progress) {
+    if (nameBusy) return;
+    chars.forEach((el, i) => {
+      if (progress > 0.12 + order[i] * 0.7) {
+        lockSlot(el);
+        el.textContent = glyph();
+        el.classList.add('is-cipher');
+      } else if (el.classList.contains('is-cipher')) restore(el);
+    });
+  }
+  function rollLetter(el) {
+    if (nameBusy || el.dataset.rolling || el.classList.contains('is-cipher')) return;
+    el.dataset.rolling = '1';
+    lockSlot(el);
+    let n = 0;
+    const timer = setInterval(() => {
+      if (n++ < 6) { el.textContent = glyph(); return; }
+      clearInterval(timer);
+      delete el.dataset.rolling;
+      if (!el.classList.contains('is-cipher')) restore(el);
+    }, 45);
+  }
+  if (motion && finePointer) chars.forEach(el => el.parentElement.addEventListener('pointerenter', () => rollLetter(el)));
+
   function decryptName() {
+    nameBusy = true;
+    setTimeout(() => { nameBusy = false; }, 45 * (12 + chars.length * 2));
     // Hold every slot at its final width so the row does not jump about.
     const widths = chars.map(el => el.parentElement.getBoundingClientRect().width);
     chars.forEach((el, i) => {
@@ -475,7 +629,7 @@
           slot.style.width = '';
           clearInterval(timer);
         } else {
-          el.textContent = pool[Math.floor(Math.random() * pool.length)];
+          el.textContent = glyph();
         }
       }, 45);
     });
@@ -577,11 +731,15 @@
       opacity: 0.45, y: -28, ease: 'none',
       scrollTrigger: { start: 100, end: 520, scrub: 0.4 }
     });
+    ScrollTrigger.create({ start: 60, end: () => innerHeight * 0.75, onUpdate: self => cipherName(self.progress), onLeaveBack: () => cipherName(0) });
 
-    $$('[data-split]').forEach(revealHeading);
+    $$('[data-split]:not(.section-title, .contact-title)').forEach(revealHeading);
+    $$('.section-title, .contact-title').forEach(title => ScrollTrigger.create({
+      trigger: title, start: 'top 88%', once: true, onEnter: () => decrypt(title, { duration: 900 })
+    }));
 
     $$('[data-words]').forEach(paragraph => {
-      gsap.fromTo(splitWords(paragraph), { opacity: 0.25 }, {
+      gsap.fromTo(splitWords(paragraph), { opacity: 0.7 }, {
         opacity: 1, ease: 'none', stagger: 0.1, duration: 0.4,
         scrollTrigger: { trigger: paragraph, start: 'top 85%', end: 'top 25%', scrub: 0.4 }
       });
@@ -686,6 +844,7 @@
       current = index;
       gsap.killTweensOf(change);
       if (first) { change.progress = 1; paint(); return; }
+      decrypt($('h3', chapters[index]), { duration: 520 });
       change.progress = 0;
       gsap.to(change, { progress: 1, duration: 1.05, ease: 'power1.inOut', onUpdate: paint });
     }
@@ -710,16 +869,17 @@
       scrollTrigger: { trigger: list, start: () => `top+=${fill.offsetTop} center`, end: 'bottom center', scrub: true, invalidateOnRefresh: true }
     });
     show(0);
-    chapters.forEach((chapter, i) => ScrollTrigger.create({
-      trigger: chapter, start: 'top center', end: 'bottom center',
-      onToggle: self => { if (self.isActive) show(i); }
-    }));
+    // The last chapter to have reached the middle of the screen, so a jump can never land between two.
+    const pick = () => show(Math.max(0, chapters.findLastIndex(chapter => chapter.getBoundingClientRect().top <= innerHeight / 2 + 1)));
+    ScrollTrigger.create({ trigger: list, start: 'top bottom', end: 'bottom top', onUpdate: pick, onRefresh: pick });
   }
+
+  syncBench();
+  wide.addEventListener('change', syncBench);
 
   if (motion) {
     // Line breaks and card heights depend on the web fonts, but never wait long for them.
     Promise.race([document.fonts.ready, wait(2500)]).then(() => {
-      buildStack();
       buildScrollMotion();
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
@@ -734,9 +894,11 @@
       lastWidth = innerWidth;
       lastHeight = innerHeight;
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { buildStack(); ScrollTrigger.refresh(); }, 200);
+      resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
     });
   }
+
+  window.portfolio = { $, $$, clamp, motion, gsap, glyph, decrypt, copyText, showToast, openProject, scrollToSection };
 
   /* ── Intro ────────────────────────────────────────────────────────── */
   (() => {
@@ -806,13 +968,13 @@
       const bar = $('.boot-bar span', intro);
       if (scene) await scene.start();
       for (const [i, line] of lines.entries()) {
-        await wait(380);
+        await wait(130);
         if (leaving) return;
         line.classList.add('is-on');
         bar.style.width = `${(i + 1) / lines.length * 100}%`;
         scene?.line(i + 1, lines.length);
       }
-      await wait(450);
+      await wait(150);
       if (leaving) return;
       if (scene) await scene.ready();
       if (leaving) return;
